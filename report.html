@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ridgeline Weather Network - Spring 2025 Data Quality & Health Report</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm 10mm 12mm;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    margin: 0;
+    padding: 0;
+    font-size: 8.5pt;
+    line-height: 1.35;
+  }
+  .page {
+    width: 100%;
+    height: 275mm;
+    max-height: 275mm;
+    position: relative;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .page:last-child {
+    page-break-after: avoid;
+  }
+
+  /* Header */
+  .header {
+    border-bottom: 2px solid #0f766e;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .header-left h1 {
+    font-size: 15pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 2px 0;
+    letter-spacing: -0.02em;
+  }
+  .header-left .subtitle {
+    font-size: 9pt;
+    font-weight: 600;
+    color: #0f766e;
+    margin: 0;
+  }
+  .header-right {
+    text-align: right;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  .header-right strong {
+    color: #1e293b;
+  }
+
+  /* Executive Banner */
+  .exec-banner {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0f766e;
+    border-radius: 4px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+  }
+  .exec-banner h2 {
+    font-size: 9.5pt;
+    margin: 0 0 3px 0;
+    color: #0f172a;
+  }
+  .exec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .exec-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    padding: 5px 8px;
+  }
+  .exec-card-title {
+    font-size: 8pt;
+    font-weight: 700;
+    color: #0f766e;
+    margin-bottom: 2px;
+  }
+  .exec-card p {
+    margin: 0;
+    font-size: 7.8pt;
+    color: #334155;
+  }
+
+  /* KPI Cards */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .kpi-card {
+    background: #f1f5f9;
+    border-radius: 4px;
+    padding: 5px 8px;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+  }
+  .kpi-num {
+    font-size: 13pt;
+    font-weight: 800;
+    color: #0f766e;
+    line-height: 1.1;
+  }
+  .kpi-label {
+    font-size: 7pt;
+    text-transform: uppercase;
+    color: #64748b;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  /* Tables */
+  .table-title {
+    font-size: 9pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+  }
+  table.matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.6pt;
+    margin-bottom: 8px;
+  }
+  table.matrix-table th {
+    background: #0f766e;
+    color: #ffffff;
+    text-align: left;
+    padding: 4px 6px;
+    font-weight: 600;
+  }
+  table.matrix-table td {
+    padding: 3.5px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+  }
+  table.matrix-table tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 1.5px 5px;
+    border-radius: 3px;
+    font-size: 6.8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .badge-reliable { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .badge-correctable { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+  .badge-degraded { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .badge-urgent { background: #ffe4e6; color: #9f1239; border: 1px solid #fecdd3; }
+
+  /* Figures */
+  .fig-container {
+    text-align: center;
+    margin: 4px 0 6px 0;
+  }
+  .fig-container img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+  }
+  .fig-caption {
+    font-size: 7pt;
+    color: #64748b;
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  /* Section Styling */
+  .section-title {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 1.5px solid #cbd5e1;
+    padding-bottom: 2px;
+    margin: 6px 0 4px 0;
+  }
+
+  /* Checklist Grid */
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .check-step {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #0f766e;
+    border-radius: 3px;
+    padding: 5px 6px;
+  }
+  .step-num {
+    font-size: 7.5pt;
+    font-weight: 800;
+    color: #0f766e;
+    margin-bottom: 2px;
+  }
+  .step-text {
+    font-size: 7.2pt;
+    color: #334155;
+    line-height: 1.25;
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 4px;
+    font-size: 6.8pt;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================================= PAGE 1 ================================= -->
+<div class="page">
+  <div>
+    <div class="header">
+      <div class="header-left">
+        <h1>Ridgeline Schools & Community Weather Network</h1>
+        <div class="subtitle">Spring Data Quality Audit & Network Health Report (March 1 – April 11, 2025)</div>
+      </div>
+      <div class="header-right">
+        <div><strong>Author:</strong> Tejaswini Waghmare</div>
+        <div>Role: AI Research Engineer Intern</div>
+        <div>Prepared for: Network Coordinator</div>
+      </div>
+    </div>
+
+    <!-- Executive Answers -->
+    <div class="exec-banner">
+      <h2>Executive Summary: Answers to the Coordinator's Key Questions</h2>
+      <div class="exec-grid">
+        <div class="exec-card">
+          <div class="exec-card-title">Q1: Which Data is Good Enough for the Spring Climate Summary?</div>
+          <p>
+            <strong>94.6% of network records are valid and usable.</strong> 
+            Five stations (<strong>S01, S02, S03, S06, S08</strong>) provide reliable, full-season climate records once straightforward software adjustments are applied (subtracting 7 hPa for S02's uncalibrated pressure swap, dropping 4 isolated glitch minutes in S03, shifting S06 +6 hours back to UTC, and dropping the retransmitted April 5 duplicate in S08).
+            <strong>S04, S05, and S07</strong> require specific channel exclusions: exclude S04 rain prior to April 2 (clogged funnel) and qualify afternoon temperatures (fence reflection); exclude S05 humidity from March 7–10 (waterlogged sensor); exclude/scale S07 wind after March 26.
+          </p>
+        </div>
+        <div class="exec-card">
+          <div class="exec-card-title">Q2: Where to Send the Volunteer Technician Next Week?</div>
+          <p>
+            <strong>Send the technician to Station S07 (Riverbend Farm).</strong> 
+            On March 26, a volunteer fitted an uncalibrated replacement anemometer from the spares box that reports speeds <strong>~3.6x too low</strong> (likely an m/s vs km/h pulse mismatch). This is an active, ongoing hardware defect that distorts every incoming wind observation. 
+            All other station issues (S06 clock, S02 pressure offset, S05 metadata) can be cleanly rectified in software from your desk; S07 is the only station requiring hands-on physical verification.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-num">8 / 8</div>
+        <div class="kpi-label">Stations Audited</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num">94.6%</div>
+        <div class="kpi-label">Data Usability</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num">1 Station</div>
+        <div class="kpi-label">Urgent Field Visit (S07)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num">15 Events</div>
+        <div class="kpi-label">Total Quality Flags</div>
+      </div>
+    </div>
+
+    <!-- Station Health Table -->
+    <div class="table-title">Station-by-Station Operational Status & Usability Matrix</div>
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Location & Name</th>
+          <th>Elev.</th>
+          <th>Status Badge</th>
+          <th>Climate Summary Suitability</th>
+          <th>Required Action & Remediation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>S01</strong></td>
+          <td>Saddle Ridge Hut</td>
+          <td>2913m</td>
+          <td><span class="badge badge-reliable">Reliable</span></td>
+          <td><strong>100% Usable.</strong> Pristine alpine baseline.</td>
+          <td>Keep all records. Sub-zero temperatures (-18.7°C) & 60 km/h winds are real mountain weather.</td>
+        </tr>
+        <tr>
+          <td><strong>S02</strong></td>
+          <td>North Mesa School</td>
+          <td>1623m</td>
+          <td><span class="badge badge-correctable">Correctable</span></td>
+          <td><strong>100% Usable</strong> after pressure offset.</td>
+          <td>Subtract 7.0 hPa from pressure starting March 21 (17:00 UTC) due to uncalibrated transducer swap.</td>
+        </tr>
+        <tr>
+          <td><strong>S03</strong></td>
+          <td>Valley Library</td>
+          <td>1523m</td>
+          <td><span class="badge badge-reliable">Reliable</span></td>
+          <td><strong>99.9% Usable.</strong> Reference station.</td>
+          <td>Exclude exactly 4 isolated 10-minute digital sensor fault spikes (-40.0°C / +85.0°C). Rest is pristine.</td>
+        </tr>
+        <tr>
+          <td><strong>S04</strong></td>
+          <td>Foothills Community Garden</td>
+          <td>1763m</td>
+          <td><span class="badge badge-degraded">Qualified</span></td>
+          <td><strong>Temp/Wind usable.</strong> Rain excluded.</td>
+          <td>Exclude rain before April 2 (clogged funnel) & artificial 33.4 mm flush dump. Qualify daytime temps (+1.1°C fence albedo).</td>
+        </tr>
+        <tr>
+          <td><strong>S05</strong></td>
+          <td>Eastside Rec Centre</td>
+          <td>1644m</td>
+          <td><span class="badge badge-degraded">Qualified</span></td>
+          <td><strong>Usable</strong> except March 7–10 humidity.</td>
+          <td>Exclude RH during waterlogged saturation (March 7–10). Correct metadata latitude to 39.7540° via GPS fix.</td>
+        </tr>
+        <tr>
+          <td><strong>S06</strong></td>
+          <td>South Hills Fire Station</td>
+          <td>1891m</td>
+          <td><span class="badge badge-correctable">Correctable</span></td>
+          <td><strong>100% Usable</strong> after time realignment.</td>
+          <td>Shift timestamps +6 hours to UTC from March 24 battery swap onwards; resolve 36 duplicate intervals.</td>
+        </tr>
+        <tr>
+          <td><strong>S07</strong></td>
+          <td>Riverbend Farm</td>
+          <td>1525m</td>
+          <td><span class="badge badge-urgent">Needs Visit</span></td>
+          <td><strong>Temp/Rain/Solar usable.</strong> Wind suspect.</td>
+          <td>Scale wind by ~3.6x or exclude wind post-March 26 pending technician calibration of spare anemometer.</td>
+        </tr>
+        <tr>
+          <td><strong>S08</strong></td>
+          <td>Plains Grange Hall</td>
+          <td>1437m</td>
+          <td><span class="badge badge-correctable">Correctable</span></td>
+          <td><strong>99.2% Usable.</strong> Gaps documented.</td>
+          <td>Exclude 35.8-hour cellular outage (March 16–18); drop 144 identical duplicate rows on April 5.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Sparklines Figure -->
+    <div class="fig-container">
+      <img src="report_assets/network_sparklines.png" alt="Network Temperature Traces & Anomaly Windows">
+      <div class="fig-caption">Figure 1: Six-week continuous temperature traces across all 8 stations. Colored overlays mark specific sensor faults, clock shifts, and maintenance intervention windows.</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>Ridgeline Schools & Community Weather Network • Spring Data Quality Report</div>
+    <div>Page 1 of 2</div>
+  </div>
+</div>
+
+<!-- ================================= PAGE 2 ================================= -->
+<div class="page">
+  <div>
+    <div class="header">
+      <div class="header-left">
+        <h1>Field Operations & Diagnostic Deep-Dive</h1>
+        <div class="subtitle">Technician Action Plan, Sensor Evidence, and Quality Assurance Guidelines</div>
+      </div>
+      <div class="header-right">
+        <div>Volunteer Network Support</div>
+        <div>Target Visit Window: April 14–18, 2025</div>
+      </div>
+    </div>
+
+    <!-- Technician Visit Section -->
+    <div class="section-title">The Recommended Technician Visit: Station S07 (Riverbend Farm)</div>
+    <div style="font-size: 7.8pt; margin-bottom: 6px;">
+      <strong>Why S07 is the top priority:</strong> When the cracked anemometer cups were replaced on March 26, a spare unit of a different brand was plugged into the port. Because its internal pulse multiplier does not match the logger's firmware configuration, recorded wind speeds collapsed by a factor of <strong>3.6x</strong> (reporting in m/s while the logger records in km/h). This ongoing physical corruption cannot be definitively resolved without checking the hardware model number on the mast. 
+      <br><strong>Why not S05 or S06?</strong> S06's 6-hour clock reset is easily corrected by shifting timestamps +6 hours in software. S05's 20.4 km latitude error is an office typing mistake on the install sheet, and its humidity sensor recovered naturally once dry weather returned. S07 is the only station losing real scientific data every minute.
+    </div>
+
+    <!-- 1-Hour Checklist -->
+    <div class="checklist-grid">
+      <div class="check-step">
+        <div class="step-num">Step 1: Inspect (10 min)</div>
+        <div class="step-text">Climb mast to inspect replaced anemometer. Note exact make, model, and pulse-per-revolution rating. Inspect wiring connector.</div>
+      </div>
+      <div class="check-step">
+        <div class="step-num">Step 2: Spin Test (15 min)</div>
+        <div class="step-text">Check bearing resistance and cup leveling. Ensure cups spin freely in light breeze without mechanical sticking or wobble.</div>
+      </div>
+      <div class="check-step">
+        <div class="step-num">Step 3: Calibrate (20 min)</div>
+        <div class="step-text">Hold calibrated digital anemometer alongside station cups for 10 minutes. Record simultaneous readings to confirm the 3.6x scaling factor.</div>
+      </div>
+      <div class="check-step">
+        <div class="step-num">Step 4: Configure (15 min)</div>
+        <div class="step-text">Update logger pulse multiplier in settings menu, or swap with network-standard cup assembly from central inventory. Check blinking LED.</div>
+      </div>
+    </div>
+
+    <!-- Deep Dive Diagnostic Plots -->
+    <div class="fig-container">
+      <img src="report_assets/diagnostic_deep_dives.png" alt="Diagnostic Deep-Dives for S02, S07, S04, S05">
+      <div class="fig-caption">Figure 2: Empirical sensor evidence: (Top-Left) S02 sudden +7.0 hPa barometric pressure jump; (Top-Right) S07 wind speed collapse after uncalibrated spare replacement; (Bottom-Left) S04 artificial 33.4 mm rainfall dump upon debris clearance; (Bottom-Right) S05 humidity condensation lockup (>100% RH).</div>
+    </div>
+
+    <!-- Summary of Exclusions Table -->
+    <div class="section-title">Data Exclusions & Corrections Table for the Spring Climate Summary</div>
+    <table class="matrix-table" style="font-size: 7.2pt; margin-bottom: 6px;">
+      <thead>
+        <tr>
+          <th>Station</th>
+          <th>Channel</th>
+          <th>Effective Period (UTC)</th>
+          <th>Issue Detected</th>
+          <th>Coordinator Treatment in Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>S02</strong></td>
+          <td>Pressure</td>
+          <td>2025-03-21 17:00 – End</td>
+          <td>+7.0 hPa uncalibrated transducer offset</td>
+          <td><strong>Correct:</strong> Subtract 7.0 hPa from all records after March 21 17:00. Fully recovers baseline.</td>
+        </tr>
+        <tr>
+          <td><strong>S03</strong></td>
+          <td>Temp</td>
+          <td>4 specific 10-min timestamps</td>
+          <td>Hardware fault spikes (-40°C / +85°C)</td>
+          <td><strong>Exclude:</strong> Drop the 4 bad readings. Replace with linear interpolation of adjacent points.</td>
+        </tr>
+        <tr>
+          <td><strong>S04</strong></td>
+          <td>Rainfall</td>
+          <td>2025-03-01 – 2025-04-02 16:30</td>
+          <td>Funnel blocked by nest (21.2mm); 33.4mm dump</td>
+          <td><strong>Exclude:</strong> Omit S04 rainfall from spring precipitation totals; report as "Instrument Blocked".</td>
+        </tr>
+        <tr>
+          <td><strong>S04</strong></td>
+          <td>Temp</td>
+          <td>2025-03-15 12:00 – End</td>
+          <td>Fresh white paint daytime thermal bias (+1.1°C)</td>
+          <td><strong>Keep with Qualification:</strong> Note in summary that afternoon maximums reflect local garden fence albedo.</td>
+        </tr>
+        <tr>
+          <td><strong>S05</strong></td>
+          <td>Humidity</td>
+          <td>2025-03-07 12:10 – 2025-03-11 00:00</td>
+          <td>Capacitive sensor condensation lockup (>100%)</td>
+          <td><strong>Exclude:</strong> Omit humidity during saturated period; use S03/S06 for regional humidity averages.</td>
+        </tr>
+        <tr>
+          <td><strong>S05</strong></td>
+          <td>Metadata</td>
+          <td>Permanent</td>
+          <td>Install sheet typo: lat 39.5700° vs actual 39.7540°</td>
+          <td><strong>Correct:</strong> Update station register latitude to 39.7540° N (matching GPS and Eastside Rec Centre).</td>
+        </tr>
+        <tr>
+          <td><strong>S06</strong></td>
+          <td>All</td>
+          <td>2025-03-24 10:10 – End</td>
+          <td>Clock reset to Mountain Daylight Time (UTC-6)</td>
+          <td><strong>Correct:</strong> Shift timestamps forward by 6 hours to restore UTC; deduplicate the 36-interval overlap.</td>
+        </tr>
+        <tr>
+          <td><strong>S07</strong></td>
+          <td>Wind</td>
+          <td>2025-03-26 15:40 – End</td>
+          <td>Mismatched spare anemometer (3.6x under-read)</td>
+          <td><strong>Qualify / Scale:</strong> Multiply wind speed by 3.6x for provisional statistics, or flag as provisional.</td>
+        </tr>
+        <tr>
+          <td><strong>S08</strong></td>
+          <td>All</td>
+          <td>2025-03-16 13:50 – 03-18 01:40 / 04-05</td>
+          <td>Cellular telemetry gap (35.8h); 24h replay dup</td>
+          <td><strong>Exclude:</strong> Treat gap as missing data; delete the 144 duplicate records logged on April 5.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Limitations and Volunteer Advice -->
+    <div class="section-title">Important Limitations & Field Recommendations for School Volunteers</div>
+    <div style="font-size: 7.2pt; color: #334155; line-height: 1.3;">
+      • <strong>Rain Gauge Freezing:</strong> In sub-zero temperatures (e.g., S01 and S06 in early March), unheated tipping buckets record delayed melting rather than real-time snowfall. Total precipitation is preserved but storm onset times are lagged.
+      <br>• <strong>Logger Clock Conventions:</strong> Volunteers should be given a 1-page cheat sheet reminding them that logger screens must always be set to <strong>UTC (GMT)</strong>, not local Mountain Time, whenever batteries are replaced.
+      <br>• <strong>Spares Box Management:</strong> Every spare sensor board and cup assembly must be clearly labeled with its specific calibration factor and pulse rate to avoid installing mismatched equipment without technician approval.
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>Ridgeline Schools & Community Weather Network • Spring Data Quality Report</div>
+    <div>Page 2 of 2</div>
+  </div>
+</div>
+
+</body>
+</html>
